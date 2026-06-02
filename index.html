@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compress images losslessly right in your browser. Supports PNG, JPEG, WebP, BMP, GIF and more. No uploads, 100% private.">
+  <title>PixelShrink — Lossless Image Compressor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+</head>
+<body>
+  <!-- Animated background blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="header-inner">
+      <div class="logo" id="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" stroke="url(#logoGrad)" stroke-width="2.5" fill="none"/>
+          <path d="M9 22 L14 15 L18 19 L22 13 L26 22Z" fill="url(#logoGrad)" opacity="0.7"/>
+          <circle cx="12" cy="11" r="2.5" fill="url(#logoGrad)"/>
+        </svg>
+        <span class="logo-text">Pixel<span class="logo-accent">Shrink</span></span>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-badge" id="nav-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          100% Private — Nothing Leaves Your Browser
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main id="main">
+    <section class="hero" id="hero-section">
+      <h1 id="hero-title">Compress Images <span class="gradient-text">Losslessly</span></h1>
+      <p class="hero-subtitle" id="hero-subtitle">
+        Shrink PNG, JPEG, WebP, BMP, GIF &amp; more — zero quality loss, entirely in your browser. Upload a ZIP and get compressed images back as ZIP.
+      </p>
+
+      <!-- Drop Zone -->
+      <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Upload images">
+        <input type="file" id="file-input" multiple accept="image/*,.zip,application/zip" hidden>
+        <div class="drop-zone-inner">
+          <div class="drop-icon" id="drop-icon">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <rect x="4" y="4" width="48" height="48" rx="14" stroke="url(#uploadGrad)" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+              <defs><linearGradient id="uploadGrad" x1="0" y1="0" x2="56" y2="56"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+              <path d="M28 36V20M28 20L22 26M28 20L34 26" stroke="url(#uploadGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="drop-text">Drag &amp; drop images or ZIP files here</p>
+          <p class="drop-subtext">or <button class="browse-btn" id="browse-btn">browse files</button></p>
+          <p class="drop-formats">PNG · JPEG · WebP · BMP · GIF · TIFF · AVIF · SVG · <span class="zip-badge">ZIP</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Bar -->
+    <section class="settings-bar" id="settings-bar">
+      <div class="settings-inner">
+        <div class="setting-group">
+          <label class="setting-label" for="output-format">Output Format</label>
+          <div class="select-wrapper">
+            <select id="output-format">
+              <option value="auto">Auto (Best)</option>
+              <option value="image/webp">WebP Lossless</option>
+              <option value="image/png">PNG</option>
+              <option value="original">Keep Original</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Compression Level</label>
+          <div class="compression-toggle" id="compression-toggle">
+            <button class="comp-btn active" data-level="lossless" id="btn-lossless">Lossless</button>
+            <button class="comp-btn" data-level="near-lossless" id="btn-near-lossless">Near-Lossless</button>
+          </div>
+        </div>
+        <div class="setting-group quality-group" id="quality-group" style="display:none;">
+          <label class="setting-label" for="quality-slider">Quality: <span id="quality-value">95</span>%</label>
+          <input type="range" id="quality-slider" min="80" max="100" value="95" step="1">
+        </div>
+        <button class="clear-all-btn" id="clear-all-btn" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          Clear All
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="results-section" style="display:none;">
+      <!-- Summary Bar -->
+      <div class="summary-bar" id="summary-bar">
+        <div class="summary-stat">
+          <span class="stat-label">Images</span>
+          <span class="stat-value" id="stat-count">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-label">Original</span>
+          <span class="stat-value" id="stat-original">0 KB</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-label">Compressed</span>
+          <span class="stat-value accent" id="stat-compressed">0 KB</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-label">Saved</span>
+          <span class="stat-value saved" id="stat-saved">0%</span>
+        </div>
+        <button class="download-all-btn" id="download-all-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download All
+        </button>
+        <button class="download-zip-btn" id="download-zip-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M9 2v6h6V2M9 22v-6h6v6M9 8h2v2H9zM11 10h2v2h-2zM9 12h2v2H9zM11 14h2v2h-2z"/></svg>
+          Download as ZIP
+        </button>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-grid" id="results-grid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer">
+    <p>Built with ❤️ — All processing happens locally in your browser. Your images never leave your device.</p>
+  </footer>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
